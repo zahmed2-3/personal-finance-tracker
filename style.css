@@ -12,6 +12,18 @@
   --color-expense: #dc2626;
   --color-balance: #2563eb;
 
+  /* Status colors — reserved for budget state, always paired with an icon + text */
+  --color-warning: #f59e0b;
+  --color-warning-text: #92400e;
+  --color-warning-bg: #fffbeb;
+  --color-danger-text: #991b1b;
+  --color-danger-bg: #fef2f2;
+  --color-success-text: #065f46;
+  --color-success-bg: #ecfdf5;
+
+  /* Single-series chart color */
+  --color-chart: var(--color-primary);
+
   --radius: 12px;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
   --space-1: 0.5rem;
@@ -38,6 +50,11 @@ body {
 
 h1, h2, p, ul, figure {
   margin: 0;
+}
+
+/* Make the hidden attribute win over any display rule below */
+[hidden] {
+  display: none !important;
 }
 
 .container {
@@ -107,6 +124,7 @@ h1, h2, p, ul, figure {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-1);
   margin-bottom: var(--space-2);
 }
@@ -129,7 +147,8 @@ h1, h2, p, ul, figure {
 .summary-card.income   { border-left-color: var(--color-income); }
 .summary-card.expenses { border-left-color: var(--color-expense); }
 
-.card-label {
+.card-label,
+.stat-label {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-muted);
@@ -195,8 +214,96 @@ h1, h2, p, ul, figure {
   transition: width 0.3s ease;
 }
 
+/* ===== Monthly budget ===== */
 .budget-text {
   font-weight: 500;
+}
+
+.budget-form {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.field-hint {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.form-actions .btn {
+  flex: 1;
+  min-height: 44px;
+}
+
+.budget-figures {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.budget-remaining-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-top: 0.25rem;
+  color: var(--color-income);
+}
+
+.budget-remaining-value.warning { color: var(--color-warning-text); }
+.budget-remaining-value.reached,
+.budget-remaining-value.over    { color: var(--color-expense); }
+
+.budget-progress {
+  height: 12px;
+  margin-top: var(--space-2);
+}
+
+.progress-bar.ok      { background: var(--color-income); }
+.progress-bar.warning { background: var(--color-warning); }
+.progress-bar.reached,
+.progress-bar.over    { background: var(--color-expense); }
+
+.budget-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: var(--space-2);
+  padding: 0.75rem 1rem;
+  border-left: 4px solid;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.budget-alert:empty {
+  display: none;
+}
+
+.budget-alert.ok {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  border-color: var(--color-income);
+}
+
+.budget-alert.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-color: var(--color-warning);
+}
+
+.budget-alert.reached,
+.budget-alert.over {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  border-color: var(--color-expense);
 }
 
 .btn-block {
@@ -434,10 +541,136 @@ h1, h2, p, ul, figure {
   gap: var(--space-2);
 }
 
-.chart-placeholder figcaption {
+.chart-grid figcaption {
   font-weight: 600;
   font-size: 0.9rem;
   margin-bottom: var(--space-1);
+}
+
+/* Period toggle (This Month / All Time) */
+.segmented {
+  display: inline-flex;
+  background: var(--color-bg);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.segmented-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.segmented-btn[aria-pressed="true"] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+}
+
+.segmented-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* Category bar chart */
+.chart {
+  position: relative; /* anchor for the tooltip */
+  min-width: 0;
+}
+
+.chart-summary {
+  margin-bottom: var(--space-1);
+}
+
+.bar-chart {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label value"
+    "track track";
+  gap: 0.3rem 0.75rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+}
+
+.bar-row:hover,
+.bar-row:focus-visible {
+  background: var(--color-bg);
+  outline: none;
+}
+
+.bar-row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.bar-label {
+  grid-area: label;
+  font-size: 0.875rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-value {
+  grid-area: value;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-percent {
+  margin-left: 0.4rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.bar-track {
+  grid-area: track;
+  height: 10px;
+}
+
+/* Bars start at the left baseline; only the data end is rounded */
+.bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  background: var(--color-chart);
+  border-radius: 0 4px 4px 0;
+  transition: width 0.3s ease;
+}
+
+.chart-tooltip {
+  position: absolute;
+  z-index: 10;
+  max-width: 240px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+.chart-tooltip strong {
+  display: block;
 }
 
 .chart-box {
@@ -458,7 +691,7 @@ h1, h2, p, ul, figure {
   }
 
   .chart-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .form-row {

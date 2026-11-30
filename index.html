@@ -91,16 +91,47 @@
     <section class="card budget" aria-labelledby="budget-title">
       <div class="section-header">
         <h2 id="budget-title">Monthly Budget</h2>
-        <button class="btn btn-secondary" type="button" disabled>Set Budget</button>
+        <button class="btn btn-secondary" type="button" id="budget-edit-btn"
+                aria-controls="budget-form" aria-expanded="false">Set Budget</button>
       </div>
-      <p class="budget-text">
-        <span id="budget-spent">$0.00</span> spent of
-        <span id="budget-limit">$0.00</span>
+
+      <form id="budget-form" class="budget-form" hidden novalidate>
+        <div class="form-field">
+          <label for="budget-input">Monthly spending limit ($)</label>
+          <input type="number" id="budget-input" name="budget" inputmode="decimal"
+                 min="0" step="0.01" placeholder="e.g. 1500"
+                 aria-describedby="budget-input-hint budget-input-error">
+          <p class="field-hint" id="budget-input-hint">Enter 0 to remove your budget.</p>
+          <p class="field-error" id="budget-input-error" aria-live="polite"></p>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Budget</button>
+          <button type="button" class="btn btn-secondary" id="budget-cancel-btn">Cancel</button>
+        </div>
+      </form>
+
+      <p class="budget-empty muted" id="budget-empty">
+        No budget set yet. Set a monthly spending limit to see how much you have left.
       </p>
-      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="progress-bar" id="budget-progress" style="width: 0%"></div>
+
+      <div class="budget-details" id="budget-details" hidden>
+        <div class="budget-figures">
+          <div>
+            <p class="stat-label" id="budget-remaining-label">Remaining</p>
+            <p class="budget-remaining-value" id="budget-remaining">$0.00</p>
+          </div>
+          <p class="budget-text">
+            <span id="budget-spent">$0.00</span> spent of
+            <span id="budget-limit">$0.00</span>
+          </p>
+        </div>
+        <div class="progress budget-progress" id="budget-progress-track" role="progressbar"
+             aria-label="Monthly budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-bar" id="budget-progress" style="width: 0%"></div>
+        </div>
+        <p class="muted" id="budget-percent">0% used</p>
+        <p class="budget-alert" id="budget-alert" role="status" aria-live="polite"></p>
       </div>
-      <p class="muted" id="budget-remaining">Budget setup coming in Week 3.</p>
     </section>
 
     <!-- Savings goals -->
@@ -127,15 +158,22 @@
     <section class="card charts" aria-labelledby="charts-title">
       <div class="section-header">
         <h2 id="charts-title">Spending Charts</h2>
+        <div class="segmented" role="group" aria-label="Chart time period">
+          <button type="button" class="segmented-btn" data-period="month" aria-pressed="true">This Month</button>
+          <button type="button" class="segmented-btn" data-period="all" aria-pressed="false">All Time</button>
+        </div>
       </div>
       <div class="chart-grid">
-        <figure class="chart-placeholder" id="category-chart">
+        <figure class="chart" id="category-chart-figure">
           <figcaption>Spending by Category</figcaption>
-          <div class="chart-box">Chart coming in Week 3</div>
+          <p class="chart-summary muted" id="chart-summary"></p>
+          <p class="empty-state" id="chart-empty" hidden>No expenses yet.</p>
+          <ul class="bar-chart" id="category-chart" aria-label="Spending by category"></ul>
+          <div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
         </figure>
         <figure class="chart-placeholder" id="trend-chart">
           <figcaption>Monthly Trend</figcaption>
-          <div class="chart-box">Chart coming in Week 3</div>
+          <div class="chart-box">Trend chart coming later</div>
         </figure>
       </div>
     </section>
