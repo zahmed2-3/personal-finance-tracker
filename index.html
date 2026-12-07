@@ -3,18 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Track income and expenses, set a monthly budget, see spending charts, and save toward goals. All data stays private in your browser.">
+  <meta name="theme-color" content="#4f46e5">
   <title>Personal Finance Tracker</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
     <div class="container header-inner">
-      <h1 class="logo">💰 Finance Tracker</h1>
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">$</span>
+        <div>
+          <h1 class="logo">Finance Tracker</h1>
+          <p class="tagline">Your money, tracked privately in your browser</p>
+        </div>
+      </div>
       <p class="header-month" id="current-month">Month</p>
     </div>
   </header>
 
-  <main class="container dashboard">
+  <main class="container dashboard" id="main">
 
     <!-- Summary cards -->
     <section class="summary" aria-label="Account summary">
@@ -32,8 +43,8 @@
       </article>
     </section>
 
-    <!-- Add transaction form -->
-    <section class="card add-transaction" aria-labelledby="form-title">
+    <!-- Add / edit transaction form -->
+    <section class="card add-transaction" id="transaction-form-card" aria-labelledby="form-title">
       <div class="section-header">
         <h2 id="form-title">Add Transaction</h2>
       </div>
@@ -72,7 +83,10 @@
                  placeholder="e.g. Groceries at Safeway">
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block">Add Transaction</button>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="form-submit">Add Transaction</button>
+          <button type="button" class="btn btn-secondary" id="form-cancel" hidden>Cancel</button>
+        </div>
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
       </form>
     </section>
@@ -81,8 +95,39 @@
     <section class="card transactions" aria-labelledby="transactions-title">
       <div class="section-header">
         <h2 id="transactions-title">Transaction History</h2>
-        <span class="muted" id="transaction-count">0 entries</span>
+        <div class="header-actions">
+          <span class="muted" id="transaction-count">0 entries</span>
+          <button type="button" class="btn btn-secondary btn-small" id="export-csv" disabled>
+            Export CSV
+          </button>
+        </div>
       </div>
+
+      <form class="filters" id="filters" aria-label="Filter transactions" novalidate>
+        <div class="form-field">
+          <label for="filter-type">Type</label>
+          <select id="filter-type">
+            <option value="all">All types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="filter-category">Category</label>
+          <select id="filter-category"></select>
+        </div>
+        <div class="form-field">
+          <label for="filter-from">From</label>
+          <input type="date" id="filter-from" aria-describedby="filter-error">
+        </div>
+        <div class="form-field">
+          <label for="filter-to">To</label>
+          <input type="date" id="filter-to" aria-describedby="filter-error">
+        </div>
+        <p class="field-error filters-wide" id="filter-error" aria-live="polite"></p>
+        <button type="button" class="btn-link filters-wide" id="filter-clear" hidden>Clear filters</button>
+      </form>
+
       <p class="empty-state" id="transactions-empty">No transactions yet. Add your first one using the form.</p>
       <ul class="transaction-list" id="transaction-list"></ul>
     </section>
@@ -95,7 +140,7 @@
                 aria-controls="budget-form" aria-expanded="false">Set Budget</button>
       </div>
 
-      <form id="budget-form" class="budget-form" hidden novalidate>
+      <form id="budget-form" class="inline-form" hidden novalidate>
         <div class="form-field">
           <label for="budget-input">Monthly spending limit ($)</label>
           <input type="number" id="budget-input" name="budget" inputmode="decimal"
@@ -138,42 +183,64 @@
     <section class="card goals" aria-labelledby="goals-title">
       <div class="section-header">
         <h2 id="goals-title">Savings Goals</h2>
-        <button class="btn btn-secondary" type="button" disabled>+ New Goal</button>
+        <button class="btn btn-secondary" type="button" id="goal-new-btn"
+                aria-controls="goal-form" aria-expanded="false">+ New Goal</button>
       </div>
-      <ul class="goal-list" id="goal-list">
-        <li class="goal placeholder">
-          <div class="goal-info">
-            <span class="goal-name">Example: Emergency Fund</span>
-            <span class="goal-amount">$0 / $1,000</span>
+
+      <form id="goal-form" class="inline-form" hidden novalidate>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="goal-name">Goal name</label>
+            <input type="text" id="goal-name" maxlength="40" placeholder="e.g. Emergency Fund"
+                   aria-describedby="goal-name-error">
+            <p class="field-error" id="goal-name-error" aria-live="polite"></p>
           </div>
-          <div class="progress">
-            <div class="progress-bar" style="width: 0%"></div>
+          <div class="form-field">
+            <label for="goal-target">Target amount ($)</label>
+            <input type="number" id="goal-target" inputmode="decimal" min="0.01" step="0.01"
+                   placeholder="e.g. 1000" aria-describedby="goal-target-error">
+            <p class="field-error" id="goal-target-error" aria-live="polite"></p>
           </div>
-        </li>
-      </ul>
-      <p class="muted">Savings goals arrive in Week 4.</p>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create Goal</button>
+          <button type="button" class="btn btn-secondary" id="goal-cancel-btn">Cancel</button>
+        </div>
+      </form>
+
+      <p class="empty-state" id="goals-empty">No savings goals yet. Click "+ New Goal" to start one.</p>
+      <ul class="goal-list" id="goal-list"></ul>
+      <p class="goals-summary muted" id="goals-summary"></p>
+      <p class="form-status" id="goals-status" role="status" aria-live="polite"></p>
     </section>
 
     <!-- Spending charts -->
     <section class="card charts" aria-labelledby="charts-title">
       <div class="section-header">
         <h2 id="charts-title">Spending Charts</h2>
-        <div class="segmented" role="group" aria-label="Chart time period">
-          <button type="button" class="segmented-btn" data-period="month" aria-pressed="true">This Month</button>
-          <button type="button" class="segmented-btn" data-period="all" aria-pressed="false">All Time</button>
-        </div>
       </div>
       <div class="chart-grid">
-        <figure class="chart" id="category-chart-figure">
-          <figcaption>Spending by Category</figcaption>
+        <figure class="chart" id="category-chart-figure" aria-labelledby="category-chart-title">
+          <div class="chart-header">
+            <h3 class="chart-title" id="category-chart-title">Spending by Category</h3>
+            <div class="segmented" role="group" aria-label="Category chart time period">
+              <button type="button" class="segmented-btn" data-period="month" aria-pressed="true">This Month</button>
+              <button type="button" class="segmented-btn" data-period="all" aria-pressed="false">All Time</button>
+            </div>
+          </div>
           <p class="chart-summary muted" id="chart-summary"></p>
           <p class="empty-state" id="chart-empty" hidden>No expenses yet.</p>
           <ul class="bar-chart" id="category-chart" aria-label="Spending by category"></ul>
           <div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
         </figure>
-        <figure class="chart-placeholder" id="trend-chart">
-          <figcaption>Monthly Trend</figcaption>
-          <div class="chart-box">Trend chart coming later</div>
+
+        <figure class="chart" id="trend-chart-figure" aria-labelledby="trend-chart-title">
+          <div class="chart-header">
+            <h3 class="chart-title" id="trend-chart-title">Monthly Spending</h3>
+          </div>
+          <p class="chart-summary muted" id="trend-summary"></p>
+          <ol class="column-chart" id="trend-chart" aria-label="Expenses per month, last 6 months"></ol>
+          <div class="chart-tooltip" id="trend-tooltip" role="tooltip" hidden></div>
         </figure>
       </div>
     </section>
@@ -181,7 +248,10 @@
   </main>
 
   <footer class="site-footer">
-    <p class="container">Data is stored locally in your browser. TCSS 490 — Artifact 5.</p>
+    <p class="container">
+      Your data is stored only in this browser (localStorage) and never leaves your device.
+      <br>TCSS 490 — Artifact 5
+    </p>
   </footer>
 
   <script src="script.js"></script>

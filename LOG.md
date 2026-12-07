@@ -127,3 +127,72 @@ Also checked screenshots at 390px (phone) and 1280px (desktop) in the warning st
 - Edit transactions and filter the history by month/category
 - Accessibility pass
 - Optional: monthly trend chart
+
+---
+
+## Weeks 4–5 — Final Features, Polish & Deployment Prep (2026-12-06)
+
+### Goal
+Finish every remaining planned feature before the December 7 presentation, polish the design (especially on phones), and get the site ready for GitHub Pages.
+
+### Completed
+- **Savings goals**
+  - "+ New Goal" form with name (max 40 characters) and target amount; duplicate names are rejected (ignoring case and extra spaces)
+  - "+ Add Money" opens a small inline form on each goal; amounts use the same validation as everywhere else
+  - Progress bar, "$X of $Y", "N% saved · $Z to go"; when the target is reached the card turns green, shows "🎉 Goal reached!", and the Add Money button is removed
+  - Delete with confirmation; summary line with total saved across all goals
+  - Goals are tracked separately from the transaction balance (stated in the UI)
+  - Esc closes either goal form; keyboard focus moves to a sensible place after each action
+- **Edit transactions**
+  - ✎ button on each row loads the entry into the existing form, which switches to "Edit Transaction / Save Changes" with a Cancel button and a highlighted border; the row being edited is highlighted too
+  - Keeps the same id and created time, so the entry doesn't move or duplicate
+  - Type, amount, category, date, and description can all change; the budget, totals, and both charts update immediately
+  - Cancel or Esc discards changes; deleting the row being edited exits edit mode safely
+  - On phones the page scrolls up to the form
+- **Filters**: Type, Category, From date, and To date above the history
+  - Category list narrows to match the chosen type and includes any custom categories found in saved data
+  - Count shows "N of M entries" while filtering, plus a "Clear filters" button
+  - A From date after the To date shows an error and the date range is ignored
+  - Filters only change the list; totals, budget, and charts always use all data
+- **CSV export**
+  - Exports the transactions currently shown (respects filters); file name `transactions-YYYY-MM-DD.csv` (or `transactions-filtered-…`)
+  - Columns: Date, Type, Category, Description, Amount (expenses negative so the column can be summed)
+  - Handles commas, quotes, and line breaks in descriptions; cells starting with `=`, `+`, `-`, or `@` get a leading `'` so spreadsheets don't run them as formulas (CSV injection protection)
+  - UTF-8 byte-order mark so Excel shows special characters correctly
+- **Monthly Spending chart** (replaces the "coming later" placeholder): expenses for each of the last 6 months as columns, current month in bold, compact value labels ($1.4K), average per month, tooltip on hover/focus/tap; hidden with a message when there's no data
+- **localStorage**: goals are saved in the existing `state.goals`; malformed goals are filtered out on load just like transactions
+- **Design & mobile improvements**
+  - New header with logo mark and tagline; month shown as a pill; favicon; refined cards, borders, and button hover/focus states
+  - Desktop layout rebalanced: form and budget stacked beside the history (no empty gap), goals in a full-width row with cards side by side, charts side by side
+  - Phones: transaction rows put edit/delete under the amount so descriptions get most of the width; filters in a 2×2 grid (one column under 380px); smaller padding and text on very small screens
+  - "Skip to content" link, visible keyboard focus everywhere, `prefers-reduced-motion` support
+- **GitHub Pages prep**: `.nojekyll`, `favicon.svg`, meta description and theme color, all paths relative; deployment steps added to the README
+- **README.md** rewritten with a full feature list, usage guide, deployment steps, and known limitations
+
+### Testing
+Extended the headless-Chrome test page (not part of the project). **205/205 checks passed**:
+
+| Area | Checks |
+|---|---|
+| Week 2 transactions (regression) | 45 |
+| Week 3 budget (regression) | 39 |
+| Week 3 category chart (regression) | 22 |
+| Savings goals | 35 |
+| Editing transactions | 22 |
+| Filters | 17 |
+| CSV export | 12 |
+| Monthly trend chart + final error check | 13 |
+
+Also checked:
+- No horizontal scrolling at 320, 390, 700, and 1280px with every inline form open
+- Screenshots at desktop and phone widths with realistic data
+
+### Bugs Found & Fixed
+- **Empty trend chart looked broken**: with no data it showed six "$0" stubs over a large blank area. Now it's hidden with a message until there's data.
+- **Unbalanced desktop layout**: the short form card left a large empty gap beside the tall history. Rearranged the grid (form + budget on the left, goals full width).
+- **Filters wrapped awkwardly**: the "To" date dropped onto its own line on desktop. Switched to a fixed 2×2 grid.
+- **Cramped phone rows**: adding the edit button squeezed descriptions to about 40% of the row. Stacked the buttons under the amount on narrow screens.
+- **Category dropdown reset**: the placeholder relied on `select.value = ""` matching a disabled option. It's now selected explicitly.
+
+### Not Done / Possible Future Work
+- Dark mode, CSV import, multiple currencies, recurring transactions

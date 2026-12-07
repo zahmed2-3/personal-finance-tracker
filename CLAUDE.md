@@ -24,6 +24,8 @@ personal-finance-tracker/
 ├── index.html    # Dashboard markup (summary cards, budget, transactions, goals, charts)
 ├── style.css     # All styles; CSS variables at the top, responsive grid layout
 ├── script.js     # App logic: state, storage helpers, rendering, event handlers
+├── favicon.svg   # Browser tab icon
+├── .nojekyll     # Makes GitHub Pages serve files as-is
 ├── PLAN.md       # Project goal, features, five-week plan
 ├── LOG.md        # Weekly development log
 ├── README.md     # Project description and how to run it
