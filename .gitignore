@@ -1,0 +1,4 @@
+# Demo recording tooling (installed with `npm install` in demo/)
+demo/node_modules/
+# Temporary CSV download made while recording the demo video
+demo/.downloads/

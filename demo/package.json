@@ -1,0 +1,12 @@
+{
+  "name": "personal-finance-tracker-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Records the Artifact 5 demo video (demo/demo.mp4) with Playwright and ffmpeg.",
+  "scripts": {
+    "record": "node record-demo.js"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

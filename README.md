@@ -4,7 +4,9 @@ A browser-based personal finance tracker built with plain HTML, CSS, and JavaScr
 
 Track income and expenses, set a monthly budget, see where your money goes, and save toward goals. Everything is stored in your browser with `localStorage`, so there's no account, no server, no paid API, and no bank connection. Your data never leaves your device.
 
-**Live site:** https://zahmed2-3.github.io/personal-finance-tracker/ *(after GitHub Pages is enabled — see [Deploying to GitHub Pages](#deploying-to-github-pages))*
+**Live site:** https://zahmed2-3.github.io/personal-finance-tracker/
+
+**Demo video (89 s, captioned):** https://zahmed2-3.github.io/personal-finance-tracker/demo/demo.mp4. See [demo/README.md](demo/README.md) for what it covers and how it was made.
 
 ## Features
 
@@ -67,6 +69,8 @@ Each GitHub Pages visitor gets their own private data in their own browser. Noth
 | `script.js` | App logic: state, `localStorage`, validation, rendering, events |
 | `favicon.svg` | Browser tab icon |
 | `.nojekyll` | Tells GitHub Pages to serve the files as-is |
+| `demo/demo.mp4` | Captioned demo video |
+| `demo/record-demo.js` | Playwright + ffmpeg script that generates the demo video |
 | `PLAN.md` | Goals, features, and five-week plan |
 | `LOG.md` | Development log for each week |
 | `CLAUDE.md` | Instructions for Claude Code |
